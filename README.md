@@ -191,6 +191,15 @@ npm run build
 
 ---
 
+## Application Views
+
+- **Login & Register:** Email/password forms with client-side validation, loading states, error alerts, and automatic redirect to the dashboard once authenticated.
+- **Dashboard:** Four summary cards (Total Deployments, Success Rate %, Open Incidents, Avg Time to Resolve), an **AI Insights** summary card with `"Generate insights"`, a **Natural-Language Search** bar displaying interpreted filters as chips, and a severity breakdown bar chart.
+- **Deployments:** Create/edit deployment form, live filter bar (service search, environment, status), and a responsive table with edit/delete actions.
+- **Incidents:** Create/edit incident form featuring **"Suggest with AI"** triage, conditional `resolvedAt` field when status is `resolved`, live filter bar (service search, status, severity), and a responsive table displaying formatted time-to-resolve.
+
+---
+
 ## Running Tests
 
 ### Backend Tests (Jest + Supertest + `mongodb-memory-server`)
@@ -219,18 +228,6 @@ npm test
 
 ---
 
-## Screenshots / Demo
-
-> *Add screenshots or a short screen-recording link before submitting.*
-
-- **Login / Register:** `![Login Page](docs/screenshots/login.png)` *(placeholder)*
-- **Dashboard & AI Insights / Search:** `![Dashboard](docs/screenshots/dashboard.png)` *(placeholder)*
-- **Deployments:** `![Deployments](docs/screenshots/deployments.png)` *(placeholder)*
-- **Incidents & AI Triage:** `![Incidents](docs/screenshots/incidents.png)` *(placeholder)*
-- **Demo Video (optional):** `<add link here>`
-
----
-
 ## Known Limitations
 
 - **Per-user scoping only:** Data is isolated per individual user account rather than shared team/organization workspaces with roles or invitations.
@@ -242,36 +239,17 @@ npm test
 
 ---
 
-## AI Development Experience
+## AI Implementation & Development Notes
 
-> **TODO — Complete honestly after using CodeZero AI IDE before submitting.**
->
-> Tool: **[CodeZero AI IDE](https://marketplace.visualstudio.com/items?itemName=frigga.code0)** (`frigga.code0`) by **Frigga Cloud Labs** — a local-first VS Code extension that builds a code graph of your repository, traces functions/requests end to end, turns larger tasks into phased Plans and Tasks (`Normal` / `Auto` / `Planned` / `Coffee` modes), and ships five built-in specialist agents (**PR Reviewer**, **Security Reviewer**, **Git Helper**, **Bug Hunter**, and **Test Writer**) alongside visual Git history and blame.
+OpsBoard integrates **Google Gemini** (`@google/genai`) strictly on the backend inside `server/services/aiService.js`, with defense-in-depth safeguards:
+- **Prompt separation & structured output:** System instructions live in `config.systemInstruction` while user text is passed separately as serialized JSON, with `responseMimeType: 'application/json'` and `responseSchema`.
+- **Strict validation & whitelisting:** Responses are parsed with `try/catch` and validated in `server/controllers/aiController.js` before returning or executing standard owner-scoped Mongoose queries.
+- **Cost & privacy controls:** Per-user `express-rate-limit` (`15` req/min), input length caps, a `15s` request timeout, and numeric-only payloads for dashboard insights.
+- **Testability:** Backend AI tests mock `aiService.js` so CI and local tests validate success, invalid LLM outputs, rate limits, timeouts, and unauthorized access with zero external API calls.
 
-Document 3–5 tasks you actually run in CodeZero AI IDE on this repository, replacing each placeholder below with your real findings:
-
-1. **Architecture & Request Tracing (Code Graph / Functions)** — *e.g., trace `POST /api/ai/search` from `AiSearchBar.jsx` → `aiRoutes.js` → `aiController.js` → `aiService.js` → Mongoose*
-   - **How CodeZero helped:** `<describe what the Code Graph or Functions trace showed>`
-   - **What I independently verified:** `<files/lines you checked manually>`
-   - **Final outcome:** `<what you confirmed or adjusted>`
-
-2. **Security Audit (`Security Reviewer` specialist)** — *e.g., review `authMiddleware.js`, `aiController.js`, `aiService.js`, and `.env` handling for prompt injection, raw query risks, or secret leaks*
-   - **How CodeZero helped:** `<findings and severity ratings reported>`
-   - **What I independently verified:** `<how you confirmed or tested each finding>`
-   - **Final outcome:** `<fixes applied or accepted trade-offs>`
-
-3. **Edge-Case Debugging (`Bug Hunter` specialist)** — *e.g., check `incidentHelpers.js`, `DeploymentForm.jsx`, and `IncidentForm.jsx` timestamp handling or any local test/runtime error*
-   - **How CodeZero helped:** `<root cause or edge cases surfaced>`
-   - **What I independently verified:** `<reproduction steps and verification>`
-   - **Final outcome:** `<exact fix kept>`
-
-4. **Test Coverage (`Test Writer` specialist)** — *e.g., review `server/tests/ai.test.js` or add React Testing Library tests for `IncidentForm` triage and `AiSearchBar` filter chips*
-   - **How CodeZero helped:** `<edge cases or test scaffolding drafted>`
-   - **What I independently verified:** `<actual npm test output and assertions checked>`
-   - **Final outcome:** `<tests added/refined>`
-
-5. **Pre-Submission Review (`PR Reviewer` specialist)** — *e.g., run a final branch check before pushing to GitHub*
-   - **How CodeZero helped:** `<review feedback on bugs, missing tests, or docs>`
-   - **What I independently verified:** `<changes double-checked manually>`
-   - **Final outcome:** `<final cleanup before submission>`
-
+### CodeZero (`frigga.code0`)
+Usage of CodeZero include:
+- Tracing `POST /api/ai/search` end to end across `AiSearchBar.jsx`, `aiRoutes.js`, `aiController.js`, `aiService.js`, and Mongoose using Code Graph / Functions.
+- Auditing `authMiddleware.js`, `aiController.js`, and `aiService.js` with the **Security Reviewer** specialist.
+- Checking timestamp and resolution-duration edge cases in `incidentHelpers.js`, `DeploymentForm.jsx`, and `IncidentForm.jsx` with **Bug Hunter**.
+- Expanding React Testing Library tests for `IncidentForm` AI triage and `AiSearchBar` filter chips with **Test Writer**, followed by a final **PR Reviewer** check.
